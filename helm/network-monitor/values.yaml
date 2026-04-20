@@ -1,0 +1,75 @@
+# Default values for network-monitor
+
+replicaCount: 1
+
+image:
+  repository: your-registry/network-monitor
+  pullPolicy: IfNotPresent
+  tag: ""  # Overridden by CI/CD
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Monitor configuration
+config:
+  targetUrl: "https://api.daily.co/ctrl/version-info"
+  checkIntervalMs: "1000"
+  requestTimeoutMs: "30000"
+  logLevel: "info"
+
+# Honeycomb configuration
+honeycomb:
+  enabled: true
+  # API key should come from external secret
+  dataset: "network-monitor"
+  # If using external secrets manager
+  externalSecret:
+    enabled: false
+    secretStoreRef:
+      name: aws-parameter-store
+      kind: ClusterSecretStore
+    remoteRef:
+      key: /prod/honeycomb/api-key
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Environment variables from secrets/configmaps
+env: []
+# - name: SOME_VAR
+#   valueFrom:
+#     secretKeyRef:
+#       name: secret-name
+#       key: key-name
